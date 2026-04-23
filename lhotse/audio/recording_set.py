@@ -356,6 +356,69 @@ class RecordingSet(Serializable, AlgorithmMixin):
             for r in self
         )
 
+    def denoise(
+        self,
+        stationary: bool = False,
+        prop_decrease: float = 1.0,
+        time_constant_s: float = 2.0,
+        freq_mask_smooth_hz: float = 500.0,
+        time_mask_smooth_ms: float = 50.0,
+        thresh_n_mult_nonstationary: int = 2,
+        sigmoid_slope_nonstationary: float = 10.0,
+        n_fft: int = 1024,
+        win_length: int = None,
+        hop_length: int = None,
+        n_std_thresh_stationary: float = 1.5,
+        clip_noise_stationary: bool = True,
+        use_tqdm: bool = False,
+        n_jobs: int = 1,
+        affix_id: bool = True,
+    ) -> "RecordingSet":
+        """
+        Apply noise reduction to all recordings in the ``RecordingSet`` and return a new ``RecordingSet``.
+
+        :param stationary: If True, use stationary noise reduction (spectral gating).
+            If False, use non-stationary noise reduction.
+        :param prop_decrease: Proportion of noise to decrease. 1.0 means all noise,
+            0.0 means no noise reduction.
+        :param time_constant_s: Time constant for non-stationary noise estimation (in seconds).
+        :param freq_mask_smooth_hz: Frequency smoothing for mask (in Hz).
+        :param time_mask_smooth_ms: Time smoothing for mask (in milliseconds).
+        :param thresh_n_mult_nonstationary: Threshold multiplier for non-stationary noise.
+        :param sigmoid_slope_nonstationary: Sigmoid slope for non-stationary noise.
+        :param n_fft: FFT window size.
+        :param win_length: Window length. If None, defaults to n_fft.
+        :param hop_length: Hop length. If None, defaults to n_fft // 4.
+        :param n_std_thresh_stationary: Number of standard deviations above mean to threshold
+            for stationary noise.
+        :param clip_noise_stationary: If True, clip the noise estimate for stationary noise.
+        :param use_tqdm: If True, show progress bar.
+        :param n_jobs: Number of parallel jobs for multi-channel audio.
+        :param affix_id: When true, we will modify the ``Recording.id`` field
+            by affixing it with "_denoised".
+        :return: a ``RecordingSet`` containing the denoised ``Recording`` objects.
+        """
+        return RecordingSet.from_recordings(
+            r.denoise(
+                stationary=stationary,
+                prop_decrease=prop_decrease,
+                time_constant_s=time_constant_s,
+                freq_mask_smooth_hz=freq_mask_smooth_hz,
+                time_mask_smooth_ms=time_mask_smooth_ms,
+                thresh_n_mult_nonstationary=thresh_n_mult_nonstationary,
+                sigmoid_slope_nonstationary=sigmoid_slope_nonstationary,
+                n_fft=n_fft,
+                win_length=win_length,
+                hop_length=hop_length,
+                n_std_thresh_stationary=n_std_thresh_stationary,
+                clip_noise_stationary=clip_noise_stationary,
+                use_tqdm=use_tqdm,
+                n_jobs=n_jobs,
+                affix_id=affix_id,
+            )
+            for r in self
+        )
+
     def resample(self, sampling_rate: int) -> "RecordingSet":
         """
         Apply resampling to all recordings in the ``RecordingSet`` and return a new ``RecordingSet``.
