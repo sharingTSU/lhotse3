@@ -1,5 +1,6 @@
 from .cli_base import *
 from .cut import *
+from .denoise import *
 from .features import *
 from .install_tools import *
 from .kaldi import *
