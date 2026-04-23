@@ -2,6 +2,7 @@ from .clipping import Clipping
 from .common import AugmentFn
 from .compress import Compress
 from .loudness import LoudnessNormalization
+from .noise_reduction import NoiseReduction, reduce_noise
 from .rir import ReverbWithImpulseResponse
 from .torchaudio import *
 from .transform import AudioTransform
